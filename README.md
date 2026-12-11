@@ -53,7 +53,7 @@ The updated heroes and market image were made with the built-in image generator.
 | Kamarhati | 700058 | ₹30 | ₹199 | ₹599 | 30 |
 | Belgharia | 700056 | ₹30 | ₹199 | ₹599 | 40 |
 
-No environment variables or migrations are required. For optional reverse lookup, set `VITE_REVERSE_GEOCODE_URL` to your HTTPS-compatible endpoint, preferably on the storefront origin. The client sends `lat` and `lon` as query parameters after the customer requests location detection. The endpoint returns JSON such as `{"pin":"700110","locality":"Sodepur"}`. Keep provider credentials on the endpoint and add attribution as required by your chosen provider. FreshCatch does not persist latitude or longitude.
+No environment variables or migrations are required for the current demo. For optional reverse lookup, set `NEXT_PUBLIC_REVERSE_GEOCODE_URL` to your HTTPS-compatible endpoint, preferably on the storefront origin. The client sends `lat` and `lon` as query parameters after the customer requests location detection. The endpoint returns JSON such as `{"pin":"700110","locality":"Sodepur"}`. Keep provider credentials on the endpoint and add attribution as required by your chosen provider. FreshCatch does not persist latitude or longitude.
 
 The demo uses the browser clock for IST scheduling and browser storage for delivery and order data. Web Locks serialize order placement within the same origin and browser profile. All non-sample orders except Cancelled or Expired consume capacity for their scheduled date, including Delivered orders. The demo has no administrator authentication, production database, or notification delivery. Use fictional customer information and treat exports as local demo data.
 

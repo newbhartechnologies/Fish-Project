@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent, SetStateAction } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from './components/shared/Link'
 import { Download, MapPin, Printer } from 'lucide-react'
 import { Overlay } from './ui'
 import { activeZone, capacityFor, clockPattern, consumesCapacity, countsForDate, isPin, localitiesFor, shiftDate, validDate, zoneSettings } from './delivery'

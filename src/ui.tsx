@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 
 // Local shadcn-style dialog built on Radix primitives.
 export function Overlay({ title, children, onClose, side = false, sheet = false, open = true, variant }: { title: string; children: ReactNode; onClose: () => void; side?: boolean; sheet?: boolean; open?: boolean; variant?: 'location' }) {
-  const [trigger] = useState(() => document.activeElement instanceof HTMLElement ? document.activeElement : null)
+  const [trigger] = useState<HTMLElement | null>(() => typeof document !== 'undefined' && document.activeElement instanceof HTMLElement ? document.activeElement : null)
   return <Dialog.Root open={open} onOpenChange={next => { if (!next) onClose() }}>
     <Dialog.Portal>
       <Dialog.Overlay className="scrim" />

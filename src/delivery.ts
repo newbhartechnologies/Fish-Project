@@ -40,6 +40,8 @@ export function seedDelivery(): DeliveryConfig {
     closures: [], capacity: [], weekdays: [0,1,2,3,4,5,6], suspended: false,
   }
 }
+// Legacy demo defaults remain for backwards-compatible fixtures. Production settings
+// must be loaded from the business_settings table and set to the approved TazaMachh values.
 export const defaults: Settings = { open: true, cutoff: '22:00', fee: 49 }
 export const activeZone = (zone: Zone) => zone.active && !zone.archived
 export const localitiesFor = (config: DeliveryConfig, zoneId: string) => config.localities.filter(item => item.zoneId === zoneId && item.active && !item.archived)

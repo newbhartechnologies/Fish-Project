@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from './components/shared/Link'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Fish, Leaf, PackageCheck, Scissors, ShoppingBag, Snowflake, Star, Truck, Waves } from 'lucide-react'
 import { groups, photo, shopLink } from './catalog'

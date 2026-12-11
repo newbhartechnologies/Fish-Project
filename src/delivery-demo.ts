@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
 import type { SetStateAction } from 'react'
 import { catalog, sampleOrders } from './store'
 import type { Order, Settings } from './store'
@@ -7,7 +7,7 @@ import type { DeliveryConfig, OrderRequest } from './delivery'
 
 const eventName = 'freshcatch:demo-update'
 const prefix = 'freshcatch:'
-const readRaw = (key: string) => localStorage.getItem(prefix + key)
+const readRaw = (key: string) => typeof window === 'undefined' ? null : window.localStorage.getItem(prefix + key)
 function parse<T>(raw: string | null, fallback: T): T {
   try { return raw === null ? fallback : JSON.parse(raw) as T } catch { return fallback }
 }
@@ -22,11 +22,18 @@ function subscribe(notify: () => void) {
   return () => { window.removeEventListener('storage',notify); window.removeEventListener(eventName,notify) }
 }
 export function useDemo<T>(key: string, fallback: T) {
-  const raw = useSyncExternalStore(subscribe,() => readRaw(key))
-  const value = useMemo(() => parse(raw,fallback),[raw,fallback])
+  const [value, setValue] = useState<T>(fallback)
+  useEffect(() => {
+    const sync = () => setValue(readDemo(key, fallback))
+    sync()
+    return subscribe(sync)
+  }, [key, fallback])
   const modify = (next: SetStateAction<T>) => {
-    const current = readDemo(key,fallback)
-    writeDemo(key,typeof next === 'function' ? (next as (value: T) => T)(current) : next)
+    setValue(current => {
+      const updated = typeof next === 'function' ? (next as (value: T) => T)(current) : next
+      writeDemo(key, updated)
+      return updated
+    })
   }
   return [value,modify] as const
 }

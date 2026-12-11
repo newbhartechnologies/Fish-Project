@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { DeliverySnapshot } from './delivery'
 
 export const catalog = [
@@ -9,7 +9,11 @@ export const catalog = [
   { id: 'bhetki', name: 'Bhetki', bn: 'ভেটকি', price: 650, category: 'Sea Fish', note: 'Mild white flesh with a firm, delicate texture.' },
   { id: 'pabda', name: 'Pabda', bn: 'পাবদা', price: 480, category: 'River Fish', note: 'A delicate freshwater catfish for light Bengali gravies.' },
   { id: 'tangra', name: 'Tangra', bn: 'ট্যাংরা', price: 420, category: 'River Fish', note: 'Small, flavorful catfish for a spicy home-style curry.' },
-  { id: 'pomfret', name: 'Pomfret', bn: 'পমফ্রেট', price: 800, category: 'Sea Fish', note: 'Fine-textured silver pomfret, especially good pan-fried.' },
+  { id: 'bata', name: 'Bata', bn: 'বাটা', price: 360, category: 'River Fish', note: 'Tender freshwater fish for light Bengali gravies.' },
+  { id: 'tilapia', name: 'Tilapia', bn: 'তেলাপিয়া', price: 300, category: 'River Fish', note: 'Mild, versatile fish for everyday cooking.' },
+  { id: 'mourala', name: 'Mourala', bn: 'মৌরলা', price: 520, category: 'Small Fish', note: 'Delicate small fish with a rich, savoury flavour.' },
+  { id: 'magur', name: 'Magur', bn: 'মাগুর', price: 620, category: 'River Fish', note: 'Firm, nutritious catfish for traditional preparations.' },
+  { id: 'koi', name: 'Koi', bn: 'কৈ', price: 580, category: 'River Fish', note: 'A Bengali favourite with a clean, firm texture.' },
 ]
 export type Product = typeof catalog[number]
 export const weights = [250, 500, 1000, 2000]
@@ -44,18 +48,24 @@ export function delivery(now: Date, cutoff: string) {
 
 export const dateLabel = (date: string) => new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'))
 export function useStored<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
+  const [value, setValue] = useState<T>(initial)
+  const hydrated = useRef(false)
+  useEffect(() => {
     try {
-      const saved = localStorage.getItem('freshcatch:' + key)
-      return saved === null ? initial : JSON.parse(saved) as T
-    } catch { return initial }
-  })
-  useEffect(() => { localStorage.setItem('freshcatch:' + key, JSON.stringify(value)) }, [key, value])
+      const saved = window.localStorage.getItem('freshcatch:' + key)
+      if (saved !== null) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate browser preferences after the deterministic SSR render.
+        setValue(JSON.parse(saved) as T)
+      }
+    } catch { /* fall back to the deterministic initial value */ }
+    hydrated.current = true
+  }, [key])
+  useEffect(() => { if (hydrated.current) window.localStorage.setItem('freshcatch:' + key, JSON.stringify(value)) }, [key, value])
   return [value, setValue] as const
 }
 
 export function sampleOrders(): Order[] {
-  const now = new Date()
+  const now = new Date('2026-01-01T08:00:00+05:30')
   const date = delivery(now, '23:59').today
   const tomorrow = new Date(date + 'T00:00:00Z')
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
@@ -80,7 +90,7 @@ export function nextSlot(now: Date, settings: Settings, orders: Order[]) {
   return { ...timing, date: day.toISOString().slice(0, 10) }
 }
 
-export const defaultWindow = '6 AM – 10 AM IST'
+export const defaultWindow = '7 AM – 11 AM IST'
 export function windowLabel(settings: Settings) {
   const format = (time: string) => {
     const [hour, minute] = time.split(':').map(Number)

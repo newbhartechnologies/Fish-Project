@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link } from './components/shared/Link'
+import { useParams } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Check, CreditCard, ShoppingBag, Truck } from 'lucide-react'
 import { dateLabel, defaultWindow, lineTotal, money, statuses, weight } from './store'
